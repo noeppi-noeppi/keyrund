@@ -37,8 +37,8 @@ async fn do_monitor_device(config: &Config, device: Device) -> Result<(), io::Er
                 let key_actions: &Vec<KbAction> = config.keys.get(&KbKey { code: key }).unwrap_or(&default_key_actions);
                 for action in key_actions {
                     apply_action(&mut state, action);
-                    update_leds(config, &mut events, &state)?;
                 }
+                update_leds(config, &mut events, &state)?;
             }
             EventSummary::Led(_, _, _) => update_leds(config, &mut events, &state)?,
             _ => {}

@@ -74,7 +74,16 @@ fn apply_action(state: &mut State, action: &KbAction) {
                     .stdin(Stdio::null())
                     .spawn();
                 match result {
-                    Ok(mut handle) => { tokio::spawn(async move { handle.wait().await }); () },
+                    Ok(mut handle) => {
+                        let exe_copy: String = exe.clone();
+                        tokio::spawn(async move {
+                            match handle.wait().await {
+                                Ok(status) if !status.success() => warn!("Command failed: {}", exe_copy),
+                                Ok(_) => {},
+                                Err(err) => error!("Failed to wait for command: {err}")
+                            }
+                        });
+                    },
                     Err(err) => error!("Failed to fork command: {err}")
                 }
             }
